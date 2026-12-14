@@ -1,48 +1,78 @@
 // src/components/Carousel/AppCarousel.tsx
 import React from 'react';
-import { View, Image, Text, Dimensions, Pressable, StyleSheet } from 'react-native';
+import {
+  View,
+  Image,
+  Text,
+  Dimensions,
+  Pressable,
+  StyleSheet,
+} from 'react-native';
 import Carousel from 'react-native-reanimated-carousel';
 import { colors } from '../../theme/colors';
+
 const { width } = Dimensions.get('window');
 
 interface Props {
   data: any[];
   onPressItem?: (item: any) => void;
   onToggleFavorite?: (item: any) => void;
-  favorites?: string[]; // ids favoritos
+  favorites?: string[];
 }
 
+export default function AppCarousel({
+  data,
+  onPressItem,
+  onToggleFavorite,
+  favorites = [],
+}: Props) {
+  if (!data || data.length === 0) {
+    return null;
+  }
 
-export default function AppCarousel({ data, onPressItem, onToggleFavorite, favorites = [] }: Props) {
+  const canLoop = data.length > 1;
+
   return (
     <Carousel
       width={width}
       height={220}
       data={data}
-      autoPlay
+      autoPlay={canLoop}
       autoPlayInterval={4000}
-      loop
+      loop={canLoop}
       renderItem={({ item }) => {
         const isFavorite = favorites.includes(item.id);
+        const imageUri = item.image || item.imageUrl;
 
         return (
           <Pressable onPress={() => onPressItem?.(item)}>
             <View style={styles.card}>
-              <Image source={{ uri: item.image }} style={styles.image} />
+              {imageUri ? (
+                <Image source={{ uri: imageUri }} style={styles.image} />
+              ) : (
+                <View style={styles.imagePlaceholder} />
+              )}
 
               <View style={styles.overlay}>
                 <View style={styles.dataCtnr}>
-                  <View>
-                    <Text style={styles.title}>{item.title}</Text>
-                    <Text style={styles.subtitle}>{item.desc}</Text>
-                    <Text style={styles.title}>{item.price}</Text>
+                  <View style={styles.textBlock}>
+                    <Text style={styles.title} numberOfLines={1}>
+                      {item.title}
+                    </Text>
+                    {item.desc ? (
+                      <Text style={styles.subtitle} numberOfLines={1}>
+                        {item.desc}
+                      </Text>
+                    ) : null}
+                    {item.price ? (
+                      <Text style={styles.title}>{item.price}</Text>
+                    ) : null}
                   </View>
 
                   <Pressable
                     onPress={() => onToggleFavorite?.(item)}
                     hitSlop={10}
                     style={styles.icon}
-
                   >
                     <Image
                       source={
@@ -68,10 +98,18 @@ const styles = StyleSheet.create({
     marginRight: 30,
     borderRadius: 16,
     overflow: 'hidden',
+    backgroundColor: '#12203A',
+    height: 220,
   },
   image: {
     width: '100%',
     height: '100%',
+    backgroundColor: '#12203A',
+  },
+  imagePlaceholder: {
+    width: '100%',
+    height: '100%',
+    backgroundColor: '#12203A',
   },
   overlay: {
     position: 'absolute',
@@ -82,8 +120,12 @@ const styles = StyleSheet.create({
   },
   dataCtnr: {
     flexDirection: 'row',
-    justifyContent: 'space-between'
-
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    gap: 8,
+  },
+  textBlock: {
+    flex: 1,
   },
   title: {
     color: colors.white,
@@ -97,6 +139,6 @@ const styles = StyleSheet.create({
   icon: {
     width: 28,
     height: 28,
-    alignSelf: 'center'
-  }
+    alignSelf: 'center',
+  },
 });
