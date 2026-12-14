@@ -9,7 +9,7 @@ import EventDetailScreen from '../screens/home/EventDetailScreen';
 const Stack = createNativeStackNavigator();
 
 export default function RootNavigator() {
-  const isAuthenticated = false;
+  const isAuthenticated = true;
 
   return (
     <NavigationContainer theme={NavigationTheme}>
