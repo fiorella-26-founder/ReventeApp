@@ -30,5 +30,14 @@ target 'ReventaApp' do
       :mac_catalyst_enabled => false,
       # :ccache_enabled => true
     )
+    # Xcode 27: minimo iOS 15 y fmt sin consteval
+    installer.pods_project.targets.each do |t|
+      t.build_configurations.each { |c| c.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '15.1' }
+    end
+    fmt = File.join(installer.sandbox.root, 'fmt/include/fmt/base.h')
+    if File.exist?(fmt)
+      File.chmod(0644, fmt)
+      File.write(fmt, File.read(fmt).gsub('#  define FMT_USE_CONSTEVAL 1', '#  define FMT_USE_CONSTEVAL 0'))
+    end
   end
 end
